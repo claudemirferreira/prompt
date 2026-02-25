@@ -114,11 +114,92 @@ Prompting:
 #### Especificidade:
 Instruções claras, que detalham o que se espera, aumentam a precisão.
 - Exemplo ruim: "Analise esse código"
-- Melhorado: "Explique o que esse código Go faz e liste possíveis problemas de performance."
+- Melhorado: "Explique o que esse código Java faz e liste possíveis problemas de performance."
 #### Linguagem declarativa e orientada à Tarefa:
 - Preferência por comandos diretos a perguntas abertas.
-- Exemplo: "Liste os principais motivos para erros de memória em da linguagem Go."
+- Exemplo: "Liste os principais motivos para erros de memória em da linguagem Java."
 #### Sinalização do formato esperado:
 Solicitação explícita de listas, tópicos, parágrafos curtos etc.
 - Exemplo: "Responda em forma de tópicos." ou "Escreva uma explicação de 3 parágrafos."
+
+#### In-Context Instruction Learning
+Mesmo sem exemplos, prompts estruturados com clareza (persona, formato, objetivo) ajudam o modelo a responder melhor. 
+Instruções mais detalhadas melhoram a performance zero-shot.
+
+- Antes: "Explique o que é uma goroutine"
+- Depois: "Você é um especialista em Go. Escreva dois parágrafos explicando o que é uma goroutine, como ela é usada e quais são suas limitações. Seja claro, técnico e direto."
+
+#### Boas práticas da Microsoft
+- Especificar o papel do modelo ("Você é um especialista em...")
+- Especificar a saída desejada ("Responda em tópicos" ou "Formato JSON")
+- Garantir que o modelo compreenda a meta ("Seu objetivo é...")
+
+Exemplo: "Você é um consultor técnico. Seu trabalho é analisar este trecho de código e sugerir melhorias de performance. 
+Responda em tópicos e justifique cada sugestão."
+
+#### Importante:
+Apesar desse exemplo fornecer instruções estruturadas, não apresenta nenhum exemplo anterior. O modelo precisa inferir a tarefa com base apenas na instrução natural.
+
+
+## One-Shot / Few-Shot
+Few-Shot Prompting é uma técnica onde fornecemos um pequeno número de exemplos (normalmente entre 1 e 5) para que o modelo entenda o padrão de entrada e saída antes de gerar uma nova resposta. O modelo "aprende" apenas com base nesses exemplos, dentro do próprio prompt, sem qualquer re-treinamento.
+
+#### Estudo
+A técnica foi formalizada no artigo seminal <Language Models are Few-Shot Learnersî de Brown et al. (2020), que apresentou o GPT-3 e sua capacidade de realizar tarefas complexas com apenas alguns exemplos embutidos na entrada textual.
+
+#### Quando utilizar
+- A tarefa tem múltiplas formas de execução válidas, e você deseja orientar o estilo da resposta.
+- O modelo comete erros ou se comporta de forma inconsistente em Zero-Shot.
+- A tarefa é relativamente complexa ou específica, e pode se beneficiar de demonstrações diretas.
+- É necessário replicar padrões linguísticos, técnicos ou formais específicos.
+
+#### Link do paper 
+- https://arxiv.org/abs/2005.14165
+
+#### Vantagens
+- Precisão aumentada: exemplos ajudam o modelo a compreender nuances da tarefa.
+- Consistência de estilo: útil para gerar código/documentação com padronização.
+- Pouco custo de engenharia: mais simples do que treinar modelos.
+
+#### Limitações
+- Custo em tokens: exemplos ocupam espaço no prompt, reduzindo espaço para contexto.
+- Dependência da qualidade dos exemplos: exemplos ambíguos ou mal formulados comprometem a resposta.
+- Fragilidade à ordem: mudar a ordem dos exemplos pode afetar o desempenho.
+
+#### Estrutura e exemplos
+Exemplo 1: 
+Entrada: <texto de entrada>
+Saída: <resposta esperada>
+
+Exemplo 2: 
+Entrada: <texto de entrada>
+Saída: <resposta esperada>
+
+
+Prompt:
+```
+"Gere testes unitários para funções em Java"
+Exemplo:
+metodo:
+public int soma(int a, int b) {
+    return a + b;
+}
+Teste:
+@Test
+void testSoma() {
+    int r = soma(2, 3);
+    if (r != 5) {
+        fail("esperado 5, obteve " + r);
+    }
+}
+metodo:
+public int multiplica(int a, int b) {
+    return a * b;
+}
+Teste:
+```
+
+- Resultado esperado:
+O modelo gera o teste para Multiplica seguindo o estilo e estrutura do exemplo anterior, com nomes de funções, variáveis e 
+mensagens consistentes.
 
